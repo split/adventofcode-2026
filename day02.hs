@@ -1,6 +1,5 @@
 #!/usr/bin/env runghc
 module Main where
-import Control.Monad (ap)
 import Data.List (elemIndex, sortOn)
 import Data.Ord (Down(..))
 import Data.Maybe (mapMaybe)
@@ -14,5 +13,5 @@ part1 = ("Part 1: " ++) . show . dist
 part2 = ("Part 2: " ++) . show . dist . sortOn (Down . follow 0)
 
 
-dist = sum . ap (zipWith follow . (0:)) id
+dist = sum . (zipWith follow =<< (0:))
 follow s e = (e - s - 1) `mod` n + 1
