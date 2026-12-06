@@ -16,21 +16,23 @@ part1 = ("Part 1: " ++) . fst . minimumBy (comparing snd) . maxDists
 
 part2 = ("Part 2: " ++) . show . head . triangulate
 
-triangulate grid = [target | target <- locate (constraints target), all (possibleCorner target) (corners grid)]
+triangulate grid = locate (constraints target ++ cornerConstraints)
   where
-    (target, known) = if Map.size grid > 10 then ("2026", knownR) else ("7", knownE)
-    constraints node = [(point, ds Map.! node) | (point, ds) <- anchors]
-    anchors = [(point, Map.fromList (dists node grid)) | (point, node) <- known]
+    (target, known) = if Map.size grid > 10 then ("2026", knownR) else ("7", knownE) 
     targetDists = Map.fromList (dists target grid)
-    possibleCorner target corner = not . null $ locate ((target, targetDists Map.! corner) : constraints corner)
+
+    constraints node = [([point], ds Map.! node) | (point, ds) <- anchors]
+    anchors = [(point, Map.fromList (dists node grid)) | (point, node) <- known]
+
+    cornerConstraints = [(locate (constraints corner), targetDists Map.! corner) | corner <- corners grid]
     corners = Map.keys . Map.filter ((== 2) . length)
 
 locate [] = []
-locate bs@(((x, y), d) : _) =
+locate bs@(((x, y) : _, d) : _) =
   [ (x', y')
     | x' <- [x - d .. x + d],
       y' <- [y - d .. y + d],
-      all (\(p, n) -> manhattan (x', y') p == n) bs
+      all (\(ps, n) -> any ((== n) . manhattan (x', y')) ps) bs
   ]
 
 manhattan (x, y) (x', y') = abs (x - x') + abs (y - y')
