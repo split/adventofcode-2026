@@ -1,15 +1,26 @@
 #!/usr/bin/env runghc
 module Main where
 
-main = interact (unlines . sequence [part1] . parse)
+import Data.Bifunctor (first)
 
+main = interact (unlines . sequence [part1, part2] . parse)
+
+part1, part2 :: (String, Int, Int) -> String
 part1 = ("Part 1: " ++) . pw
+part2 = ("Part 2: " ++) . pw . first (+ 100000000000000)
 
-pw (seed, start, len) = take len . drop (start - 1) $ grow 1 seed
+pw (seed, start, len) = [at (start + p - 1) | p <- [0 .. len - 1]]
   where
-    grow step s
-      | length s > start + len = s
-      | otherwise = grow (step + 1) (s ++ reverse (take step (drop (step - 1) s)))
+    n = length seed
+    at i
+      | i < n = seed !! i
+      | otherwise = at (2 * k - j - 2)
+      where
+        (k, j) = chunk (i - n) 1
+
+    chunk j k
+      | j < k = (k, j)
+      | otherwise = chunk (j - k) (k + 1)
 
 parse :: String -> (String, Int, Int)
 parse input = (a, read b, read c)
